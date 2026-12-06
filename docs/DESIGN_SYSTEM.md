@@ -40,6 +40,8 @@ Surfaces use a thin light border, restrained shadow and 12–17 px corners. Char
 - API failures return inline form/export errors; they are not reported as successful saves.
 - Destructive receipt and transaction actions ask for confirmation.
 - Light/dark preference toggles the application design tokens.
+- Receipt uploads and document forms use aligned responsive grids, and receipt/document cards preserve readable surfaces in both themes.
+- The category activity view groups real saved income or expense transactions by category and shows per-category totals.
 - `prefers-reduced-motion` is honored and visible keyboard focus is maintained.
 
 ## Original visuals

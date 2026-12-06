@@ -322,8 +322,52 @@ function indianFY() { const n = referenceDate; return `FY ${n.getMonth() >= 3 ? 
 function assessmentYear() { const n = referenceDate; return `${n.getMonth() >= 3 ? n.getFullYear() + 1 : n.getFullYear()}–${String((n.getMonth() >= 3 ? n.getFullYear() + 2 : n.getFullYear() + 1)).slice(-2)}` }
 
 function Categories({ onAdd }: { onAdd: () => void }) {
+  const navigate = useNavigate()
   const query = useResource<Category[]>('categories', '/categories')
-  return <div className="page-wrap"><PageHeader eyebrow="A PLACE FOR EVERY LITTLE THING" title="Your categories" subtitle="A thoughtful little label makes spending patterns easier to see." action={<ActionButton onClick={onAdd}>Add category</ActionButton>} /><section className="panel"><div className="panel-heading"><div><h2>Your categories</h2><p>Categories you can use as you add income and expenses.</p></div></div>{query.isLoading ? <TableLoading /> : query.data?.length ? <div className="category-chips">{query.data.map(c => <span className="category-pill category-large" key={c.id}><i style={{ background: c.color || chartColors[c.id.length % chartColors.length] }} />{c.name}<small>{c.type.toLowerCase()}</small></span>)}</div> : <EmptyState title="Categories will grow with your journal" text="Your own categories help make your money patterns easier to understand." onAction={onAdd} actionText="Add a category" />}</section></div>
+  const transactions = useResource<Transaction[]>('transactions', '/transactions')
+  const [type, setType] = useState<'EXPENSE' | 'INCOME'>('EXPENSE')
+  const categories = query.data?.filter(category => category.type === type) ?? []
+  const entries = (transactions.data ?? []).filter(transaction => transaction.type === type)
+  const groups = new Map<string, { category?: Category, rows: Transaction[], totalMinor: number }>()
+  for (const transaction of entries) {
+    const category = categories.find(item => item.name === transaction.categoryName)
+    const key = category?.id ?? '__uncategorised__'
+    const group = groups.get(key) ?? { category, rows: [], totalMinor: 0 }
+    group.rows.push(transaction)
+    group.totalMinor += Math.round(transaction.amount * 100)
+    groups.set(key, group)
+  }
+  const orderedGroups = [...groups.values()].sort((first, second) => second.totalMinor - first.totalMinor)
+  const total = orderedGroups.reduce((sum, group) => sum + group.totalMinor, 0) / 100
+  const busy = query.isLoading || transactions.isLoading
+  return <div className="page-wrap">
+    <PageHeader eyebrow="A PLACE FOR EVERY LITTLE THING" title="Your categories" subtitle="See how your transactions are grouped, and where your money is going." action={<ActionButton onClick={onAdd}>Add category</ActionButton>} />
+    <section className="panel category-page">
+      <div className="category-page-header">
+        <div><h2>Activity by category</h2><p>Totals are calculated from your saved transactions.</p></div>
+        <div className="category-type-switch" role="group" aria-label="Choose transaction type">
+          <button type="button" aria-pressed={type === 'EXPENSE'} className={type === 'EXPENSE' ? 'selected' : ''} onClick={() => setType('EXPENSE')}>Expenses</button>
+          <button type="button" aria-pressed={type === 'INCOME'} className={type === 'INCOME' ? 'selected' : ''} onClick={() => setType('INCOME')}>Income</button>
+        </div>
+      </div>
+      <div className="category-summary">
+        <span>{type === 'EXPENSE' ? 'TOTAL EXPENSES' : 'TOTAL INCOME'}</span>
+        <strong>{money(total)}</strong>
+        <small>{entries.length} {entries.length === 1 ? 'transaction' : 'transactions'} · all recorded time</small>
+      </div>
+      {busy ? <TableLoading /> : orderedGroups.length ? <div className="category-groups">
+        {orderedGroups.map(({ category, rows, totalMinor }, index) => <article className="category-group" key={category?.id ?? '__uncategorised__'}>
+          <div className="category-group-heading">
+            <div className="category-group-name"><i style={{ background: category?.color || chartColors[index % chartColors.length] }} /><div><h3>{category?.name ?? 'Uncategorised'}</h3><span>{rows.length} {rows.length === 1 ? 'transaction' : 'transactions'}</span></div></div>
+            <strong>{money(totalMinor / 100)}</strong>
+          </div>
+          <ul>{rows.slice(0, 4).map(transaction => <li key={transaction.id}><span>{transaction.title}<small>{new Date(transaction.occurredAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</small></span><strong>{money(transaction.amount)}</strong></li>)}</ul>
+          {rows.length > 4 && <Link className="category-more-link" to="/transactions">View all {rows.length} transactions <ChevronRight size={13} /></Link>}
+        </article>)}
+      </div> : <EmptyState title={type === 'EXPENSE' ? 'No expenses to group yet' : 'No income to group yet'} text={`When you save a ${type.toLowerCase()} transaction with a category, its total will show up here.`} onAction={() => navigate('/transactions')} actionText="Go to transactions" />}
+      {!query.isLoading && categories.length > 0 && <div className="category-available"><h3>Your {type.toLowerCase()} categories</h3><div className="category-chips">{categories.map(category => <span className="category-pill category-large" key={category.id}><i style={{ background: category.color || chartColors[category.id.length % chartColors.length] }} />{category.name}</span>)}</div></div>}
+    </section>
+  </div>
 }
 
 function CalendarPage() {

@@ -12,6 +12,7 @@
 - [x] Added real transaction-backed dashboard/analytics, calendar activity, account summaries and CSV statement exports.
 - [x] Added dashboard month selection backed by month-filtered analytics, with regression coverage for month boundaries.
 - [x] Seeded the complete set of 32 standard income and expense categories for new users and the development demo.
+- [x] Added category-based transaction totals and aligned receipt/document layouts with dark-theme text and surface styles.
 - [x] Added a development-profile-only fictional demo and visible tax-estimate safeguards.
 - [x] Added unit/integration test sources, Dockerfiles, Docker Compose, a GitHub Actions workflow, API and product documentation.
 
