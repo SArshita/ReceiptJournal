@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:receipt_journal_tests;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+    database-platform: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+app:
+  jwt:
+    secret: integration-tests-only-secret-with-more-than-thirty-two-bytes
+  cookie:
+    secure: false
+  storage:
+    local-dir: ${java.io.tmpdir}/receipt-journal-test-receipts
+    documents-dir: ${java.io.tmpdir}/receipt-journal-test-documents
+  demo:
+    enabled: false
+logging:
+  level:
+    org.hibernate.SQL: warn

@@ -1,0 +1,66 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-receipt_journal}
+      POSTGRES_USER: ${POSTGRES_USER:-receipt}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-receipt}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      DATABASE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-receipt_journal}
+      DATABASE_USERNAME: ${POSTGRES_USER:-receipt}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-receipt}
+      JWT_SECRET: ${JWT_SECRET:-local-dev-secret-change-before-deployment-32-bytes}
+      DEMO_ENABLED: ${DEMO_ENABLED:-true}
+      DEMO_EMAIL: ${DEMO_EMAIL:-demo@receiptjournal.in}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-JournalDemo2026!}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
+      APP_COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      APP_STORAGE_DOCUMENTS_DIR: ./data/documents
+      RECEIPT_STORAGE_DIR: ./data/receipts
+      DOCUMENT_STORAGE_DIR: ./data/documents
+    volumes:
+      - financial_files:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  financial_files:

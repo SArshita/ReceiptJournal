@@ -1,0 +1,41 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  font-family: 'DM Sans', 'Inter', sans-serif;
+  color: #252437;
+  background: #f7f7fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --ink: #252437;
+  --muted: #858292;
+  --purple: #7352b5;
+  --lavender: #eae2fa;
+  --surface: #fff;
+  --background: #f7f7fb;
+  --line: #efedf4;
+  --shadow: 0 7px 26px rgba(38, 34, 65, .042);
+  font-optical-sizing: auto;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 350px; min-height: 100vh; }
+button, input, select { font: inherit; }
+button, a, select { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #aa96dd; outline-offset: 3px; }
+a { color: inherit; text-decoration: none; }
+button { color: inherit; }
+h1, h2, h3, p { margin-top: 0; }
+::selection { color: #29233a; background: #eae2fa; }
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #f1eef7; --muted: #aaa5b7; --surface: #242333; --background: #191824;
+  --line: #373447; --lavender: #403750; --shadow: 0 8px 26px rgba(0, 0, 0, .14);
+  background: var(--background); color: var(--ink);
+}
+[data-theme='dark'] body { background: var(--background); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

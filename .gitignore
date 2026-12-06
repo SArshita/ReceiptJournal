@@ -1,0 +1,31 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Node / Vite / Playwright
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/playwright-report/
+frontend/test-results/
+frontend/coverage/
+
+# Java / Maven
+backend/target/
+**/target/
+
+# Private uploaded files and development databases
+data/
+backend/data/
+*.db
+*.sqlite
+
+# IDE and OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+.DS_Store
+Thumbs.db
+*.log

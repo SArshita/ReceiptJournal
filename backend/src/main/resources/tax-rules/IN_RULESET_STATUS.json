@@ -1,0 +1,14 @@
+{
+  "jurisdiction": "IN",
+  "rulesetVersion": "in-unverified-2026-27",
+  "financialYear": "2026-27",
+  "assessmentYear": "2027-28",
+  "status": "UNVERIFIED",
+  "verifiedOn": null,
+  "estimatesEnabled": false,
+  "rules": [],
+  "officialSources": [
+    "https://www.incometax.gov.in/iec/foportal/",
+    "https://incometaxindia.gov.in/Pages/acts/income-tax-act.aspx"
+  ]
+}
